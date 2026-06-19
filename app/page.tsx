@@ -203,9 +203,9 @@ export default function LandingPage() {
         <div className="max-w-4xl mx-auto px-4">
           <div className="grid grid-cols-3 gap-4 text-center">
             {[
-              { value: "90%", label: "積算時間を削減" },
-              { value: "3分", label: "で見積書完成" },
+              { value: "30秒", label: "でAI積算完了" },
               { value: "¥0", label: "初期費用・導入費" },
+              { value: "3回", label: "まで無料で試せる" },
             ].map((s) => (
               <div key={s.label}>
                 <div className="text-4xl md:text-5xl font-bold mb-1">{s.value}</div>
@@ -260,35 +260,22 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Testimonials */}
+      {/* Early adopter CTA */}
       <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-center text-3xl font-bold mb-12 text-gray-900">ご利用の声</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {[
-              {
-                quote: "積算に3日かかっていた作業が半日になりました。残業が激減して現場スタッフも喜んでいます。",
-                name: "田中 工務店 代表",
-                role: "内装リフォーム業・従業員12名",
-              },
-              {
-                quote: "相見積めの手間が劇的に減り、交渉に集中できるようになった。下請けさんとの関係も改善しています。",
-                name: "山田 電設 工事部長",
-                role: "電気設備工事業・従業員28名",
-              },
-            ].map((t) => (
-              <div key={t.name} className="bg-slate-50 rounded-2xl p-8 border">
-                <div className="flex gap-1 mb-4">
-                  {[1,2,3,4,5].map(i => <span key={i} className="text-yellow-400">★</span>)}
-                </div>
-                <p className="text-gray-700 leading-relaxed mb-6">「{t.quote}」</p>
-                <div>
-                  <div className="font-semibold text-sm">{t.name}</div>
-                  <div className="text-xs text-gray-400">{t.role}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="max-w-2xl mx-auto px-4 text-center">
+          <div className="text-4xl mb-4">🚀</div>
+          <h2 className="text-2xl font-bold mb-3 text-gray-900">まだ初期ユーザー募集中</h2>
+          <p className="text-gray-500 text-sm leading-relaxed mb-6">
+            BuildFlow AI はローンチしたばかりです。<br />
+            実際に使ってみてフィードバックをいただける方、ぜひ無料枠で試してみてください。<br />
+            感想は X（<a href="https://x.com/Yoko_ai_dev" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">@Yoko_ai_dev</a>）でお待ちしています。
+          </p>
+          <Link href="/dashboard">
+            <Button size="lg" className="px-8">
+              無料で試してフィードバックを送る
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </Link>
         </div>
       </section>
 
@@ -317,10 +304,7 @@ export default function LandingPage() {
               </Link>
             </div>
             {/* Basic */}
-            <div className="bg-blue-600 rounded-2xl p-8 text-white shadow-xl shadow-blue-200 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <span className="bg-orange-400 text-white text-xs font-bold px-3 py-1 rounded-full">人気No.1</span>
-              </div>
+            <div className="bg-blue-600 rounded-2xl p-8 text-white shadow-xl shadow-blue-200">
               <div className="text-sm text-blue-200 mb-1">Basic</div>
               <div className="text-4xl font-bold mb-1">¥29,800</div>
               <div className="text-sm text-blue-200 mb-6">/月（税込）</div>
