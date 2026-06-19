@@ -7,6 +7,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
   getDoc,
@@ -117,3 +118,28 @@ export async function createVendor(
 export async function deleteVendor(id: string) {
   await deleteDoc(doc(db, "bf_vendors", id));
 }
+
+// User plan
+export type UserPlan = "free" | "basic" | "premium";
+
+export type BfUser = {
+  plan: UserPlan;
+  estimateCount: number;
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+};
+
+export async function getUserDoc(uid: string): Promise<BfUser> {
+  const snap = await getDoc(doc(db, "bf_users", uid));
+  if (!snap.exists()) return { plan: "free", estimateCount: 0 };
+  return snap.data() as BfUser;
+}
+
+export async function incrementEstimateCount(uid: string): Promise<void> {
+  const ref = doc(db, "bf_users", uid);
+  const snap = await getDoc(ref);
+  const current = snap.exists() ? (snap.data().estimateCount ?? 0) : 0;
+  await setDoc(ref, { estimateCount: current + 1 }, { merge: true });
+}
+
+export const FREE_ESTIMATE_LIMIT = 3;

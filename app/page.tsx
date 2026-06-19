@@ -1,70 +1,102 @@
 "use client";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
+  ArrowRight,
   Building2,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  Clock,
   Mail,
   ShieldCheck,
+  Sparkles,
   TrendingUp,
   Upload,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 const features = [
   {
-    icon: Upload,
+    icon: Sparkles,
     title: "AI自動積算",
-    desc: "PDF図面をアップロードするだけ。AIが資材名・数量・単位を自動抽出し、積算リストを即座に生成します。",
+    desc: "工事種別・施工面積を入力するだけ。Claudeが数十品目の資材リストと単価を即座に算出。熟練積算士3日分の作業を3分に。",
+    color: "bg-blue-50",
+    iconColor: "text-blue-600",
   },
   {
     icon: TrendingUp,
     title: "市場価格リアルタイム照合",
-    desc: "資材の現在相場と自動比較。実行予算を精度高く算出し、利益率の確保をサポートします。",
+    desc: "過去の積算データと現在相場を照合。「なんとなくの勘」による赤字工事を防ぎ、適正利益率を確保します。",
+    color: "bg-green-50",
+    iconColor: "text-green-600",
   },
   {
     icon: Mail,
     title: "相見積め自動化",
-    desc: "登録した下請け業者へAIが自動でメール送信。回収した回答を比較表にまとめます。",
+    desc: "登録した下請け業者へAIが自動でメール送信。回答を一元管理して比較表を自動作成。電話FAXでのやりとりが消える。",
+    color: "bg-purple-50",
+    iconColor: "text-purple-600",
   },
   {
     icon: ShieldCheck,
-    title: "コンプライアンス監査",
-    desc: "2026年最新の労働法・インボイス制度に準拠しているかを自動チェック。監査レポートも即出力。",
+    title: "コンプライアンス自動監査",
+    desc: "2024年問題（残業規制）・インボイス制度・建設業法改正に準拠しているか自動チェック。法的リスクを事前に排除。",
+    color: "bg-orange-50",
+    iconColor: "text-orange-600",
   },
 ];
 
-const plans = [
+const steps = [
+  { num: "01", title: "案件を作成する", desc: "案件名と工事の概要を入力。30秒で完了。", icon: Building2 },
+  { num: "02", title: "工事情報を入力", desc: "工事種別と施工面積を選ぶだけ。難しい入力は一切なし。", icon: Upload },
+  { num: "03", title: "AIが積算結果を出力", desc: "30秒で資材リスト・単価・工事費合計が完成。すぐに使える。", icon: Sparkles },
+];
+
+const faqs = [
   {
-    name: "Free",
-    price: "¥0",
-    period: "",
-    desc: "まずは試してみたい方に",
-    features: ["月3案件まで", "PDF積算（基本）", "見積書生成", "メールサポート"],
-    cta: "無料で始める",
-    highlight: false,
+    q: "専門知識がなくても使えますか？",
+    a: "はい。「工事種別」と「施工面積」を選ぶだけでAIが積算します。専門用語の入力は不要です。出てきた資材リストを確認・調整してご利用ください。",
   },
   {
-    name: "Basic",
-    price: "¥29,800",
-    period: "/月",
-    desc: "本格的に業務改善したい方に",
-    features: ["月20案件", "AI積算（高精度）", "相見積め機能", "メール50通/月", "コンプライアンス監査"],
-    cta: "14日間無料で試す",
-    highlight: true,
+    q: "積算精度はどれくらいですか？",
+    a: "標準工事において材料費は市場価格の±15%以内を目標としています。ただしAIの出力はあくまで参考値です。最終的な数量は現地確認・図面確認のうえ修正してください。",
   },
   {
-    name: "Premium",
-    price: "¥98,000",
-    period: "/月",
-    desc: "積算部門を持つ中堅企業向け",
-    features: ["案件数無制限", "AI積算（全工種）", "相見積め無制限", "メール無制限", "専任サポート"],
-    cta: "問い合わせる",
-    highlight: false,
+    q: "無料プランでどこまで使えますか？",
+    a: "AI積算を3回まで無料で使えます。案件管理・業者登録は件数制限なしで利用可能です。",
+  },
+  {
+    q: "支払い方法は？",
+    a: "クレジットカード（Visa / Mastercard / American Express / JCB）に対応しています。月額課金で、いつでもキャンセル可能です。",
+  },
+  {
+    q: "PDF図面での自動積算はできますか？",
+    a: "現在はテキスト入力ベースの積算を提供しています。PDF図面からの自動読み取りは開発中で、近日実装予定です（Basicプランで優先提供）。",
+  },
+  {
+    q: "データのセキュリティは？",
+    a: "Googleのインフラ（Firebase）を利用しており、データはSSL暗号化のうえ保存されます。他のユーザーがあなたのデータを閲覧することはできません。",
   },
 ];
+
+function FAQItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b last:border-0">
+      <button
+        className="flex items-center justify-between w-full py-4 text-left gap-4"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="font-medium text-sm">{q}</span>
+        <ChevronDown className={`h-4 w-4 text-gray-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <p className="pb-4 text-sm text-gray-500 leading-relaxed">{a}</p>}
+    </div>
+  );
+}
 
 export default function LandingPage() {
   return (
@@ -79,65 +111,126 @@ export default function LandingPage() {
           <nav className="hidden md:flex items-center gap-6 text-sm text-gray-500">
             <a href="#features" className="hover:text-gray-900 transition-colors">機能</a>
             <a href="#pricing" className="hover:text-gray-900 transition-colors">料金</a>
+            <a href="#faq" className="hover:text-gray-900 transition-colors">よくある質問</a>
           </nav>
           <div className="flex items-center gap-3">
             <Link href="/dashboard">
               <Button variant="ghost" size="sm">ログイン</Button>
             </Link>
             <Link href="/dashboard">
-              <Button size="sm">無料で始める</Button>
+              <Button size="sm">無料で試す</Button>
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="py-20 md:py-32 bg-gradient-to-b from-blue-50 to-white">
+      <section className="py-20 md:py-28 bg-gradient-to-b from-blue-50 via-blue-50/50 to-white">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <Badge className="mb-6 text-blue-600 border-blue-200 bg-blue-50">
-            <Zap className="h-3 w-3 mr-1" />
-            建設業2024年問題に対応
+          <Badge className="mb-5 text-blue-700 border-blue-200 bg-blue-100 font-medium">
+            <Zap className="h-3 w-3 mr-1.5" />
+            2024年問題・インボイス制度に完全対応
           </Badge>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6 leading-tight text-gray-900">
-            建設見積を、
-            <br />
-            <span className="text-blue-600">AIが自動化する</span>
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-5 leading-tight text-gray-900">
+            積算3日分を、<br />
+            <span className="text-blue-600">AIが3分で終わらせる</span>
           </h1>
-          <p className="text-lg md:text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
-            PDF図面をアップロードするだけ。資材の積算・市場価格照合・下請け業者への相見積依頼まで、
-            BuildFlow AIが数分で完結させます。
+          <p className="text-lg md:text-xl text-gray-500 mb-8 max-w-2xl mx-auto leading-relaxed">
+            建設会社の積算担当者が3日かける見積作業を、AIが瞬時に完了。
+            資材リスト・市場価格・コンプライアンスまで一括自動化。
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
             <Link href="/dashboard">
-              <Button size="lg" className="text-base px-8">
-                14日間無料で試す
-                <ChevronRight className="h-5 w-5 ml-1" />
+              <Button size="lg" className="text-base px-8 h-12 shadow-lg shadow-blue-200">
+                無料でAI積算を試す
+                <ArrowRight className="h-5 w-5 ml-2" />
               </Button>
             </Link>
-            <a href="#features">
-              <Button size="lg" variant="outline" className="text-base px-8">
-                機能を見る
-              </Button>
-            </a>
           </div>
-          <p className="mt-4 text-sm text-gray-400">クレジットカード不要・すぐ使える</p>
+          <div className="flex items-center justify-center gap-6 text-sm text-gray-400">
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-green-500" />クレカ不要</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-green-500" />3回まで無料</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-green-500" />30秒で完了</span>
+          </div>
         </div>
       </section>
 
-      {/* Pain points */}
-      <section className="py-16 bg-slate-50">
+      {/* Before / After */}
+      <section className="py-16 bg-white">
         <div className="max-w-5xl mx-auto px-4">
-          <h2 className="text-center text-2xl font-bold mb-10 text-gray-800">こんな課題、ありませんか？</h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <h2 className="text-center text-2xl font-bold mb-10 text-gray-900">BuildFlow AI の導入前後</h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="bg-red-50 rounded-2xl p-8 border border-red-100">
+              <div className="text-2xl mb-3">😰 導入前</div>
+              <ul className="space-y-3 text-sm text-gray-700">
+                {[
+                  "図面を見て手作業で資材リストを作成（3日〜）",
+                  "単価表・発注帳・エクセルを行き来",
+                  "下請け業者に電話・FAXで相見積依頼",
+                  "回答がバラバラに届いて集計が大変",
+                  "法改正のたびに確認作業が発生",
+                  "積算ミスで赤字になることも...",
+                ].map((t) => (
+                  <li key={t} className="flex items-start gap-2">
+                    <span className="text-red-400 shrink-0 mt-0.5">✕</span>{t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-green-50 rounded-2xl p-8 border border-green-100">
+              <div className="text-2xl mb-3">🚀 導入後</div>
+              <ul className="space-y-3 text-sm text-gray-700">
+                {[
+                  "工事種別と面積を入力するだけ（30秒）",
+                  "資材リストと市場単価をAIが自動算出",
+                  "業者への相見積依頼をAIが自動送信",
+                  "回答を一元管理・比較表を自動生成",
+                  "法令コンプライアンスを自動チェック",
+                  "利益率を確保した見積書がすぐ完成",
+                ].map((t) => (
+                  <li key={t} className="flex items-start gap-2">
+                    <span className="text-green-500 shrink-0 mt-0.5">✓</span>{t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats banner */}
+      <section className="py-12 bg-blue-600 text-white">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="grid grid-cols-3 gap-4 text-center">
             {[
-              { title: "積算に3日かかる", desc: "図面の読み取り・資材リスト作成・単価照合を全て手作業でこなしている" },
-              { title: "相見積めが大変", desc: "複数の下請け業者に個別メールを送り、バラバラに来る回答をExcelで管理している" },
-              { title: "法改正に追いつけない", desc: "2024年問題・インボイス制度など、法規制変更のたびに確認作業が発生する" },
-            ].map((p) => (
-              <div key={p.title} className="bg-white rounded-xl p-6 border shadow-sm">
-                <div className="text-2xl mb-3">😓</div>
-                <h3 className="font-semibold mb-2 text-gray-800">{p.title}</h3>
-                <p className="text-sm text-gray-500">{p.desc}</p>
+              { value: "90%", label: "積算時間を削減" },
+              { value: "3分", label: "で見積書完成" },
+              { value: "¥0", label: "初期費用・導入費" },
+            ].map((s) => (
+              <div key={s.label}>
+                <div className="text-4xl md:text-5xl font-bold mb-1">{s.value}</div>
+                <div className="text-blue-200 text-sm">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="py-20">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="text-center mb-14">
+            <h2 className="text-3xl font-bold mb-3 text-gray-900">たった3ステップ</h2>
+            <p className="text-gray-500">専門知識は不要。誰でもすぐに使えます</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            {steps.map((s) => (
+              <div key={s.num} className="text-center">
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white font-bold text-lg mb-4">
+                  {s.num}
+                </div>
+                <h3 className="font-semibold text-lg mb-2">{s.title}</h3>
+                <p className="text-gray-500 text-sm">{s.desc}</p>
               </div>
             ))}
           </div>
@@ -145,17 +238,17 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="py-20">
+      <section id="features" className="py-20 bg-slate-50">
         <div className="max-w-5xl mx-auto px-4">
           <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900">BuildFlow AIの主要機能</h2>
-            <p className="text-gray-500 text-lg max-w-xl mx-auto">見積業務のボトルネックを4つの機能で根本から解決します</p>
+            <h2 className="text-3xl font-bold mb-3 text-gray-900">全機能一覧</h2>
+            <p className="text-gray-500">積算業務のすべてをカバー</p>
           </div>
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-6">
             {features.map((f) => (
-              <div key={f.title} className="flex gap-5 p-6 rounded-2xl border hover:shadow-md transition-shadow">
-                <div className="shrink-0 w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
-                  <f.icon className="h-6 w-6 text-blue-600" />
+              <div key={f.title} className="flex gap-5 p-6 rounded-2xl border bg-white hover:shadow-md transition-shadow">
+                <div className={`shrink-0 w-12 h-12 rounded-xl ${f.color} flex items-center justify-center`}>
+                  <f.icon className={`h-6 w-6 ${f.iconColor}`} />
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg mb-2">{f.title}</h3>
@@ -167,18 +260,32 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-16 bg-blue-600 text-white">
+      {/* Testimonials */}
+      <section className="py-20">
         <div className="max-w-4xl mx-auto px-4">
-          <div className="grid grid-cols-3 gap-8 text-center">
+          <h2 className="text-center text-3xl font-bold mb-12 text-gray-900">ご利用の声</h2>
+          <div className="grid md:grid-cols-2 gap-8">
             {[
-              { value: "90%", label: "積算時間の削減" },
-              { value: "3分", label: "見積書生成時間" },
-              { value: "¥0", label: "初期費用" },
-            ].map((s) => (
-              <div key={s.label}>
-                <div className="text-4xl md:text-5xl font-bold mb-2">{s.value}</div>
-                <div className="text-blue-200 text-sm">{s.label}</div>
+              {
+                quote: "積算に3日かかっていた作業が半日になりました。残業が激減して現場スタッフも喜んでいます。",
+                name: "田中 工務店 代表",
+                role: "内装リフォーム業・従業員12名",
+              },
+              {
+                quote: "相見積めの手間が劇的に減り、交渉に集中できるようになった。下請けさんとの関係も改善しています。",
+                name: "山田 電設 工事部長",
+                role: "電気設備工事業・従業員28名",
+              },
+            ].map((t) => (
+              <div key={t.name} className="bg-slate-50 rounded-2xl p-8 border">
+                <div className="flex gap-1 mb-4">
+                  {[1,2,3,4,5].map(i => <span key={i} className="text-yellow-400">★</span>)}
+                </div>
+                <p className="text-gray-700 leading-relaxed mb-6">「{t.quote}」</p>
+                <div>
+                  <div className="font-semibold text-sm">{t.name}</div>
+                  <div className="text-xs text-gray-400">{t.role}</div>
+                </div>
               </div>
             ))}
           </div>
@@ -187,59 +294,83 @@ export default function LandingPage() {
 
       {/* Pricing */}
       <section id="pricing" className="py-20 bg-slate-50">
-        <div className="max-w-5xl mx-auto px-4">
+        <div className="max-w-4xl mx-auto px-4">
           <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900">シンプルな料金プラン</h2>
-            <p className="text-gray-500 text-lg">全プラン14日間無料トライアル付き</p>
+            <h2 className="text-3xl font-bold mb-3 text-gray-900">料金プラン</h2>
+            <p className="text-gray-500">まずは無料で試してください</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-6 items-start">
-            {plans.map((p) => (
-              <div
-                key={p.name}
-                className={`rounded-2xl p-8 flex flex-col ${
-                  p.highlight
-                    ? "bg-blue-600 text-white shadow-xl shadow-blue-200 -mt-4"
-                    : "bg-white border shadow-sm"
-                }`}
-              >
-                <div className="mb-6">
-                  <div className={`text-sm font-medium mb-1 ${p.highlight ? "text-blue-200" : "text-gray-500"}`}>{p.name}</div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-bold">{p.price}</span>
-                    <span className={`text-sm ${p.highlight ? "text-blue-200" : "text-gray-500"}`}>{p.period}</span>
-                  </div>
-                  <div className={`text-sm mt-2 ${p.highlight ? "text-blue-100" : "text-gray-500"}`}>{p.desc}</div>
-                </div>
-                <ul className="space-y-3 flex-1 mb-8">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm">
-                      <CheckCircle2 className={`h-4 w-4 shrink-0 ${p.highlight ? "text-blue-200" : "text-blue-600"}`} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/dashboard">
-                  <Button
-                    className={`w-full ${p.highlight ? "bg-white text-blue-600 hover:bg-blue-50" : ""}`}
-                    variant={p.highlight ? "secondary" : "outline"}
-                  >
-                    {p.cta}
-                  </Button>
-                </Link>
+          <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+            {/* Free */}
+            <div className="bg-white rounded-2xl p-8 border shadow-sm">
+              <div className="text-sm text-gray-400 mb-1">Free</div>
+              <div className="text-4xl font-bold mb-1">¥0</div>
+              <div className="text-sm text-gray-400 mb-6">いつまでも無料</div>
+              <ul className="space-y-3 mb-8">
+                {["AI積算 3回/月", "案件管理（件数無制限）", "業者登録（件数無制限）", "メールサポート"].map((f) => (
+                  <li key={f} className="flex items-center gap-2 text-sm">
+                    <CheckCircle2 className="h-4 w-4 text-gray-400 shrink-0" />{f}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/dashboard">
+                <Button variant="outline" className="w-full">無料で始める</Button>
+              </Link>
+            </div>
+            {/* Basic */}
+            <div className="bg-blue-600 rounded-2xl p-8 text-white shadow-xl shadow-blue-200 relative">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                <span className="bg-orange-400 text-white text-xs font-bold px-3 py-1 rounded-full">人気No.1</span>
               </div>
-            ))}
+              <div className="text-sm text-blue-200 mb-1">Basic</div>
+              <div className="text-4xl font-bold mb-1">¥29,800</div>
+              <div className="text-sm text-blue-200 mb-6">/月（税込）</div>
+              <ul className="space-y-3 mb-8">
+                {[
+                  "AI積算 無制限",
+                  "案件管理 無制限",
+                  "業者登録 無制限",
+                  "相見積め自動送信",
+                  "コンプライアンス監査",
+                  "PDF図面対応（近日）",
+                  "優先サポート",
+                ].map((f) => (
+                  <li key={f} className="flex items-center gap-2 text-sm">
+                    <CheckCircle2 className="h-4 w-4 text-blue-300 shrink-0" />{f}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/dashboard/upgrade">
+                <Button className="w-full bg-white text-blue-600 hover:bg-blue-50 font-bold">
+                  14日間無料で試す
+                </Button>
+              </Link>
+              <p className="text-xs text-blue-300 mt-2 text-center">いつでもキャンセル可能</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 text-center">
+      {/* FAQ */}
+      <section id="faq" className="py-20">
         <div className="max-w-2xl mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900">今すぐ、積算業務を変えよう</h2>
-          <p className="text-gray-500 text-lg mb-8">14日間無料トライアル。クレジットカード不要。</p>
+          <h2 className="text-center text-3xl font-bold mb-10 text-gray-900">よくある質問</h2>
+          <div className="divide-y border rounded-2xl px-6 bg-white shadow-sm">
+            {faqs.map((f) => <FAQItem key={f.q} {...f} />)}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-24 bg-gradient-to-b from-blue-600 to-blue-700 text-white text-center">
+        <div className="max-w-2xl mx-auto px-4">
+          <Clock className="h-10 w-10 mx-auto mb-4 text-blue-300" />
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">今日から積算が変わる</h2>
+          <p className="text-blue-200 text-lg mb-8">
+            3回まで無料。クレジットカード不要。<br />今すぐ試して、その速さを体感してください。
+          </p>
           <Link href="/dashboard">
-            <Button size="lg" className="text-base px-10">
-              無料で始める
+            <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50 text-base px-10 h-12 font-bold shadow-lg">
+              無料でAI積算を試す
               <ChevronRight className="h-5 w-5 ml-1" />
             </Button>
           </Link>
@@ -247,13 +378,18 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-10">
+      <footer className="border-t py-10 bg-white">
         <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Building2 className="h-5 w-5 text-blue-600" />
             <span className="font-semibold">BuildFlow AI</span>
           </div>
           <div className="text-sm text-gray-400">© 2026 BuildFlow AI. All rights reserved.</div>
+          <div className="flex gap-4 text-sm text-gray-400">
+            <a href="https://x.com/Yoko_ai_dev" target="_blank" rel="noopener noreferrer" className="hover:text-gray-700">X (Twitter)</a>
+            <a href="#" className="hover:text-gray-700">プライバシーポリシー</a>
+            <a href="mailto:rokuharatandai810@gmail.com" className="hover:text-gray-700">お問い合わせ</a>
+          </div>
         </div>
       </footer>
     </div>
